@@ -1742,6 +1742,7 @@ function renderInner(){
   $('#wbBtn').onclick=openWB;
   document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>go({s:+b.dataset.step,sub:0}));
   $('#prev').onclick=()=>nav.s>0?go({s:nav.s-1,sub:0}):go({u:-1});
+  const sn=$('#stepNext');if(sn)sn.onclick=()=>$('#next').click();   // 題目旁邊的「下一步／完成這個主題」
   $('#next').onclick=()=>{
     if(nav.s<T.steps.length-1){go({s:nav.s+1,sub:0});return}
     if(preview()){toast('預覽結束（'+kidName()+'沒有連上，不記進度）');go({u:-1});return}
@@ -2309,13 +2310,15 @@ function quizScore(T,st){
   const items=quizItems(T,st),k=key();
   return items.filter((it,i)=>{const p=S.picks[k+'-'+i];return p!=null&&quizRight(st,it,it.opts[p])}).length;
 }
+// 題目做到最後一題時，直接在題目旁邊往下一步（最後一步就是完成主題）
+const stepNextLabel=T=>nav.s<T.steps.length-1?'下一步 →':'完成這個主題 ✓';
 function quizHTML(T,st){
   const items=quizItems(T,st),k=key();
   if(nav.sub>=items.length){
     const score=quizScore(T,st);
     return `<div class="score"><div>這次答對</div><div class="n">${score} / ${items.length}</div>
       <div class="hint">${score===items.length?'全對，太厲害了！':'按「再做一次」會換一組題目，還沒學會的字會優先出現。'}</div>
-      <div class="row"><button class="big ghost" id="redo">再做一次（換題目）</button></div></div>`;
+      <div class="row"><button class="big ghost" id="prevq">← 上一題</button><button class="big ghost" id="redo">再做一次（換題目）</button><button class="big" id="stepNext">${stepNextLabel(T)}</button></div></div>`;
   }
   const it=items[nav.sub],pk=k+'-'+nav.sub,p=S.picks[pk];
   const correct=o=>quizRight(st,it,o);
@@ -2338,7 +2341,7 @@ function quizHTML(T,st){
   <div class="prompt">${prompt}</div>
   <div class="opts ${st.mode==='circle'?'opts3':st.mode==='gap'?'opts4':''}" style="${st.mode==='qa'?'grid-template-columns:1fr':''}">${it.opts.map(optHTML).join('')}</div>
   <div class="verdict ${answered?(ok?'ok':'no'):''}">${answered?(ok?(preview()?'答對了！（預覽，不抓怪獸）':'答對了！抓到一隻怪獸！'):'差一點！綠色的才是正確答案，一起念一次。'):''}</div>
-  ${answered?`<div class="row"><button class="big" id="nextq">${nav.sub<items.length-1?'下一題 →':'看成績'}</button></div>`:''}`;
+  ${(answered||nav.sub>0)?`<div class="row">${nav.sub>0?'<button class="big ghost" id="prevq">← 上一題</button>':''}${answered?`<button class="big" id="nextq">${nav.sub<items.length-1?'下一題 →':'看成績'}</button>`:''}</div>`:''}`;
 }
 /* 排句子 */
 function tilesOf(s){return s.split(' ')}
@@ -2353,7 +2356,7 @@ function buildHTML(T,st){
   <div class="slot ${full?(ok?'ok':'no'):''}">${picked.map((j,n)=>`<button class="tile" data-back="${n}">${esc(tiles[j])}</button>`).join('')||'<span class="hint">按下面的字卡，照順序排成句子</span>'}</div>
   <div class="pool">${order.map(j=>`<button class="tile ${picked.includes(j)?'used':''}" data-t="${j}">${esc(tiles[j])}</button>`).join('')}</div>
   <div class="verdict ${full?(ok?'ok':'no'):''}">${full?(ok?'排對了！抓到一隻怪獸，一起念一次。':'順序不太對，按上面的字卡可以拿回來。'):''}</div>
-  <div class="row"><button class="toggle" id="resetT">重排</button>${i<list.length-1?'<button class="big" id="nextb">下一句 →</button>':''}</div>`;
+  <div class="row">${i>0?'<button class="big ghost" id="prevb">← 上一句</button>':''}<button class="toggle" id="resetT">重排</button>${i<list.length-1?'<button class="big" id="nextb">下一句 →</button>':`<button class="big" id="stepNext">${stepNextLabel(T)}</button>`}</div>`;
 }
 /* 寫字板 */
 const revealed=new Set();   // 孩子自己練習時「對答案」打開過的聽寫格（只在這台）
@@ -2386,7 +2389,7 @@ function writeHTML(T,st){
     <button class="toggle" id="clr">全部擦掉</button>
     <span class="legend"><i style="background:var(--pen-me)"></i>${esc(penKidLabel())}</span><span class="legend"><i style="background:var(--pen-mom)"></i>${PN()}</span>
     <span style="flex:1"></span>
-    <div class="pager"><button class="toggle" id="pv" ${i===0?'disabled':''}>←</button><span>${i+1} / ${items.length}</span><button class="toggle" id="nx" ${i===items.length-1?'disabled':''}>→</button></div>
+    <div class="pager"><button class="toggle" id="pv" ${i===0?'disabled':''}>←</button><span>${i+1} / ${items.length}</span>${i<items.length-1?'<button class="toggle" id="nx">→</button>':`<button class="toggle" id="stepNext">${stepNextLabel(T)}</button>`}</div>
   </div></div>`;
 }
 
@@ -2408,6 +2411,7 @@ function bindStep(U,T,st){
   }
   if(st.type==='quiz'){
     const items=quizItems(T,st);
+    const pq0=$('#prevq');if(pq0)pq0.onclick=()=>go({sub:Math.max(0,Math.min(nav.sub,items.length)-1)});   // 回上一題（成績頁回到最後一題）
     if(nav.sub>=items.length){$('#redo').onclick=()=>{items.forEach((_,i)=>act({t:'pick',k:k+'-'+i,v:null}));const rk=T.kind==='vocab'?topicKey():k;act({t:'round',k:rk,v:((S.round||{})[rk]||0)+1});go({sub:0})};return}
     const it=items[nav.sub];
     const play=$('#play');if(play)play.onclick=()=>sayShared(st.mode==='qa'?it.q:it.w.en);
@@ -2429,6 +2433,7 @@ function bindStep(U,T,st){
     document.querySelectorAll('.slot .tile').forEach(b=>b.onclick=()=>{const n=+b.dataset.back,cur=(S.tiles[tk]||[]).slice();cur.splice(n,1);act({t:'tiles',k:tk,v:cur})});
     $('#resetT').onclick=()=>act({t:'tiles',k:tk,v:[]});
     const nb=$('#nextb');if(nb)nb.onclick=()=>go({sub:i+1});
+    const pb=$('#prevb');if(pb)pb.onclick=()=>go({sub:Math.max(0,i-1)});
   }
   if(st.type==='write'){
     const wp=writePlan(T,st),i=wp.i,bk=key(wp.oi),word=wp.txt;
@@ -2449,7 +2454,7 @@ function bindStep(U,T,st){
       },400);
     }
     $('#pv').onclick=()=>go({sub:i-1});
-    $('#nx').onclick=()=>go({sub:i+1});
+    const nxb=$('#nx');if(nxb)nxb.onclick=()=>go({sub:i+1});
     const sb=$('#stamp');
     if(sb)sb.onclick=()=>{const sk=`s|${tid}|${nav.s}|${wp.oi}`;act({t:'stamp',k:bk,sk});
       const fresh=award(sk,''+PN()+'說寫得好！');
@@ -2718,7 +2723,7 @@ const pageW=()=>{const p=document.getElementById('page');return (p&&p.getBoundin
    - 平板從休眠/背景回來時，有新版就馬上換
    - 開著的時候每 1 分鐘看一次；只要 10 秒沒碰畫面就換（寫字寫到一半不會換）
    - 換之前把目前的畫面（第幾課第幾步、寫的字、選的答案、捲到哪）記下來，換好後回到原畫面 */
-const APP_VER='2026-11-21d';
+const APP_VER='2026-11-23c';
 let newVer=null,lastTouch=Date.now();
 document.addEventListener('pointerdown',()=>{lastTouch=Date.now()},{capture:true});
 document.addEventListener('keydown',()=>{lastTouch=Date.now()},{capture:true});
