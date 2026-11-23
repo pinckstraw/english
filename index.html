@@ -1165,7 +1165,8 @@ function say(text){
   if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined'){ttsWarn();return}
   speechSynthesis.cancel();
   const u=new SpeechSynthesisUtterance(text.replace(/^a /,'a, '));
-  u.lang='en-US';if(voice)u.voice=voice;u.rate=slow?0.72:0.95;
+  // 慢速：速度大約一半
+  u.lang='en-US';if(voice)u.voice=voice;u.rate=slow?0.5:0.95;
   let started=false;u.onstart=()=>{started=true};u.onerror=e=>{if(e&&e.error!=='interrupted'&&e.error!=='canceled')ttsWarn()};
   speechSynthesis.speak(u);
   setTimeout(()=>{if(!started&&!speechSynthesis.speaking&&!speechSynthesis.getVoices().length)ttsWarn()},1800);
@@ -1263,7 +1264,9 @@ const EVO_NEED={2:3,3:6};
 // 每隻怪獸的弱點單字（固定 5～6 個），學會＝那個字答對過或被蓋章過
 function speciesTexts(id){if(!TEXT2SP)buildText2Species();return Object.keys(TEXT2SP).filter(t=>TEXT2SP[t].id===id)}
 function learnedTexts(id){const caught=new Set(Object.keys(P.got).map(keyText).filter(Boolean));return speciesTexts(id).filter(t=>caught.has(t))}
-function evoAllowedFor(id){const all=speciesTexts(id).length,n=learnedTexts(id).length;return n>=all&&all>0?3:n>=3?2:1}
+// 進化：同一種怪獸抓到 ×3 可以進化成「超·」，抓到 ×5 可以進化成「極·」（MAX）。抓到重複的就有用
+const EVO2=3,EVO3=5;
+function evoAllowedFor(id){const n=dexCounts()[id]||0;return n>=EVO3?3:n>=EVO2?2:1}
 const evoLevel=id=>P.evo[id]||1;
 const evoAllowed=n=>n>=6?3:n>=3?2:1;
 const evoName=(k,lv)=>lv===3?'極·'+k.n:lv===2?'超·'+k.n:k.n;
@@ -2118,7 +2121,7 @@ function badgesHTML(){
   const mon=(k,i,n,locked)=>{
     const boss=k.r===4,lv=boss?1:evoLevel(k.id),can=!boss&&!locked&&evoAllowedFor(k.id)>lv,learned=boss?0:learnedTexts(k.id).length,total=boss?0:speciesTexts(k.id).length,sh=!boss&&!locked&&shinyOwned(k.id),view=sh&&shinyView.has(k.id);
     const evoUI=boss||locked?'':can?`<button class="evobtn" data-evo="${k.id}">⚡ 可以進化！</button>`
-      :lv<3?`<span class="evohint">再學會 ${lv===1?3-learned:total-learned} 個弱點單字可以進化</span>`:`<span class="evohint">已經是最強型態</span>`;
+      :lv<3?`<span class="evohint">再抓 ${(lv===1?EVO2:EVO3)-n} 隻可以進化</span>`:`<span class="evohint">已經是最強型態</span>`;
     return `<div class="mon r${k.r} ${locked?'locked':''} ${lv===3?'max':''}"><span class="no">FILE No.${String(i+1).padStart(2,'0')}</span>${n?`<span class="cnt">×${n}</span>`:''}
     ${!boss&&!locked?`<span class="lvtag">${lvText(lv)}</span>`:''}${sh?`<button class="shinyt ${view?'on':''}" data-shiny="${k.id}">${view?'看原色':'✨ 看異色'}</button>`:''}
     ${kaijuSVG(k,{size:110,locked,lv,shiny:view})}${locked?'<span class="stampc">CLASSIFIED</span>':''}<b>${locked?'機密資料':esc(boss?k.n:evoName(k,lv))}</b><span class="rar">${RARITY[k.r]}</span>${evoUI}
@@ -2129,7 +2132,7 @@ function badgesHTML(){
   <div class="filehead"><h1>怪獸研究所</h1><span>已收服 ${kinds} / ${KAIJU.length} 種，總共抓到 ${starCount()} 隻</span></div>
   <div class="tabs"><button id="tabDex" class="${dexTab==='dex'?'cur':''}">📁 怪獸檔案</button><button id="tabBadge" class="${dexTab==='badge'?'cur':''}">🏅 勳章 ${got}/${BADGES.length}</button></div>
   ${dexTab==='dex'?`
-  <p class="hint">答對題目、排對句子、${PN()}蓋章，都會抓到一隻怪獸。稀有和傳說的怪獸很難遇到！</p>
+  <p class="hint">答對題目、排對句子、${PN()}蓋章，都會抓到一隻怪獸。稀有和傳說的怪獸很難遇到！同一種抓到 ×3 可以進化，×5 進化成最強型態。</p>
   <div class="dexsec"><b>野生怪獸</b>${kinds} / ${KAIJU.length}</div>
   <div class="dex">${KAIJU.map((k,i)=>mon(k,i,c[k.id]||0,!c[k.id])).join('')}</div>
   <div class="dexsec"><b>關主怪獸</b>${bossGot} / ${Object.keys(BOSSES).length}，每一區的怪獸全部抓到，那一區的關主就會現身</div>
@@ -2723,7 +2726,7 @@ const pageW=()=>{const p=document.getElementById('page');return (p&&p.getBoundin
    - 平板從休眠/背景回來時，有新版就馬上換
    - 開著的時候每 1 分鐘看一次；只要 10 秒沒碰畫面就換（寫字寫到一半不會換）
    - 換之前把目前的畫面（第幾課第幾步、寫的字、選的答案、捲到哪）記下來，換好後回到原畫面 */
-const APP_VER='2026-11-23c';
+const APP_VER='2026-11-23f';
 let newVer=null,lastTouch=Date.now();
 document.addEventListener('pointerdown',()=>{lastTouch=Date.now()},{capture:true});
 document.addEventListener('keydown',()=>{lastTouch=Date.now()},{capture:true});
