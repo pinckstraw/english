@@ -340,6 +340,9 @@ body.night .badge small{color:var(--n-muted)}
 .tip.ghost,.teachbar.ghost{visibility:hidden}
 .hab{display:inline-flex;flex-direction:column;vertical-align:top}
 .unexplored{opacity:.4}
+.mon .stars{display:block;color:#ffd84d;font-size:15px;letter-spacing:1px;margin-top:2px}.mon .stars i{font-style:normal;opacity:.25}
+.halospin{transform-origin:60px 78px;animation:halospin 18s linear infinite}@keyframes halospin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.halospin{animation:none}}
 .hab .ul{display:inline-block;min-width:3.9em;font-size:.78em;opacity:.75;margin-right:.35em;letter-spacing:.02em}
 .stampbtn.selfchk{background:#9fd3e8;color:var(--ink)!important}.stampbtn.selfchk.on{background:var(--card)}
 #titleLock{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation;position:relative;padding:4px 6px;border-radius:10px;background:linear-gradient(90deg,#ffb39966 0 0) no-repeat 0 0/0% 100%}
@@ -986,9 +989,35 @@ function kaijuEvoSVG(k,opt={}){
   // 背後的光
   let fx='';
   const vb=max?'-26 -14 176 176':'-18 -6 138 138';
-  if(max)fx=Array.from({length:16},(_,i)=>{const a=i*22.5*Math.PI/180;return `<path d="M${60+Math.cos(a)*78} ${78+Math.sin(a)*78} L${60+Math.cos(a+.08)*96} ${78+Math.sin(a+.08)*96} L${60+Math.cos(a-.08)*96} ${78+Math.sin(a-.08)*96} Z" fill="${gold}" opacity=".55"/>`}).join('')+`<circle cx="60" cy="78" r="86" fill="${C.e}" opacity=".18"/>`;
+  if(max)fx=maxHalo(opt.stars||0,C);
   else fx=`<circle cx="50" cy="70" r="70" fill="${C.e}" opacity=".16"/>`;
   return `<svg viewBox="${vb}" width="${size}" height="${size}" aria-hidden="true" class="kj">${fx}<g transform="rotate(${P0.tilt*(P0.ts||1)} 50 86)">${back}${outline}${fillL}${tailSp}${belly}${tiny?frontArms:armShade}${handClaws}${legClaw}</g><svg x="0" y="0" width="100" height="100" viewBox="0 0 100 100" overflow="visible">${head}</svg></svg>`;
+}
+/* MAX 之後的星級光環：像遊戲的稀有度一樣換顏色
+   剛 MAX＝銅　1★＝銀　2★＝金　3★＝白金　4★＝鑽石　5★＝彩虹（會慢慢轉） */
+const HALO_TIERS=[
+  {name:'銅',  c:['#f2b27a','#cd7f32','#8a4b1c'],glow:'#e08a4a'},
+  {name:'銀',  c:['#ffffff','#c3cbd6','#7d8796'],glow:'#dfe6ef'},
+  {name:'金',  c:['#fff3a6','#ffd400','#c79100'],glow:'#ffe14d'},
+  {name:'白金',c:['#ffffff','#d9fbff','#8fd3e0'],glow:'#e8fdff'},
+  {name:'鑽石',c:['#ffffff','#7fe3ff','#3a7bff'],glow:'#9eeaff'},
+  {name:'彩虹',c:null,glow:'#fff1a8'}];
+let haloUid=0;
+function maxHalo(st,C){
+  st=Math.max(0,Math.min(5,st|0));const T=HALO_TIERS[st],id='h'+(++haloUid);
+  const grad=T.c?`<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${T.c[0]}"/><stop offset=".5" stop-color="${T.c[1]}"/><stop offset="1" stop-color="${T.c[2]}"/></linearGradient>`
+    :`<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5f6d"/><stop offset=".25" stop-color="#ffc371"/><stop offset=".5" stop-color="#7cf29c"/><stop offset=".75" stop-color="#5ab8ff"/><stop offset="1" stop-color="#c77dff"/></linearGradient>`;
+  const fill=`url(#${id})`;
+  const rays=(n,r1,r2,w,op)=>Array.from({length:n},(_,i)=>{const a=i*(360/n)*Math.PI/180;return `<path d="M${60+Math.cos(a)*r1} ${78+Math.sin(a)*r1} L${60+Math.cos(a+w)*r2} ${78+Math.sin(a+w)*r2} L${60+Math.cos(a-w)*r2} ${78+Math.sin(a-w)*r2} Z" fill="${fill}" opacity="${op}"/>`}).join('');
+  const spark=(x,y,r,f)=>`<path d="M${x} ${y-r} Q${x} ${y} ${x+r} ${y} Q${x} ${y} ${x} ${y+r} Q${x} ${y} ${x-r} ${y} Q${x} ${y} ${x} ${y-r} Z" fill="${f}"/>`;
+  let out=`<defs>${grad}<radialGradient id="${id}g"><stop offset=".5" stop-color="${T.glow}" stop-opacity="0"/><stop offset=".82" stop-color="${T.glow}" stop-opacity="${.25+st*.08}"/><stop offset="1" stop-color="${T.glow}" stop-opacity="0"/></radialGradient></defs>`;
+  out+=`<circle cx="60" cy="78" r="${96+st*2}" fill="url(#${id}g)"/>`;   // 外圈發光，星越多越亮
+  out+=`<g class="${st>=5?'halospin':''}">${rays(16+st*2,76,94+st*2,.075,.95)}</g>`;
+  out+=`<circle cx="60" cy="78" r="86" fill="${C.e}" opacity=".18"/>`;
+  out+=`<circle cx="60" cy="78" r="89" fill="none" stroke="${fill}" stroke-width="${3+st*.4}"/>`;
+  if(st>=1)out+=`<circle cx="60" cy="78" r="81" fill="none" stroke="${fill}" stroke-width="1.8" stroke-dasharray="4 5" opacity=".9"/>`;
+  if(st>=3){const n=st>=4?8:4;for(let i=0;i<n;i++){const a=(i*(360/n)+22)*Math.PI/180;out+=spark(60+Math.cos(a)*93,78+Math.sin(a)*93,st>=4?7:6,'#fff')}}
+  return out;
 }
 // 進化造型：Lv.1 只有頭、Lv.2 半身、MAX 全身；關主怪獸一出現就是全身
 function kaijuSVG(k,opt={}){
@@ -1264,10 +1293,21 @@ const EVO_NEED={2:3,3:6};
 // 每隻怪獸的弱點單字（固定 5～6 個），學會＝那個字答對過或被蓋章過
 function speciesTexts(id){if(!TEXT2SP)buildText2Species();return Object.keys(TEXT2SP).filter(t=>TEXT2SP[t].id===id)}
 function learnedTexts(id){const caught=new Set(Object.keys(P.got).map(keyText).filter(Boolean));return speciesTexts(id).filter(t=>caught.has(t))}
-// 進化：同一種怪獸抓到 ×3 可以進化成「超·」，抓到 ×5 可以進化成「極·」（MAX）。抓到重複的就有用
-const EVO2=3,EVO3=5;
-function evoAllowedFor(id){const n=dexCounts()[id]||0;return n>=EVO3?3:n>=EVO2?2:1}
-const evoLevel=id=>P.evo[id]||1;
+/* 進化和星等：照「這種怪獸整本課本能抓到幾隻」算
+   抓到約 1/3 → 超·，約 2/3 → 極·（MAX，銅色光環）；MAX 之後剩下的隻數平均分 5 段，每段 +1 顆星（銀、金、白金、鑽石、彩虹），整本抓完＝5 顆星 */
+let SPTOT=null;
+function speciesTotal(id){if(!SPTOT||SPTOT.c!==(curCourse()||{}).id){SPTOT={c:(curCourse()||{}).id,m:{}};allKeys().forEach(k=>{const sp=speciesOf(k);SPTOT.m[sp.id]=(SPTOT.m[sp.id]||0)+1})}return SPTOT.m[id]||0}
+function evoTh(id){const T=Math.max(3,speciesTotal(id)),e2=Math.max(2,Math.ceil(T/3)),e3=Math.max(e2+1,Math.ceil(T*2/3));return {T,e2,e3}}
+function evoAllowedFor(id){const n=dexCounts()[id]||0,t=evoTh(id);return n>=t.e3?3:n>=t.e2?2:1}
+function starsOf(id,n){if(evoLevel(id)<3)return 0;n=n==null?(dexCounts()[id]||0):n;const t=evoTh(id),R=t.T-t.e3;if(n>=t.T)return 5;if(R<=0)return 0;return Math.max(0,Math.min(5,Math.floor(5*(n-t.e3)/R)))}
+function nextStarAt(id,st){const t=evoTh(id),R=t.T-t.e3;if(st>=4||R<=0)return t.T;return Math.min(t.T,t.e3+Math.ceil((st+1)*R/5))}
+/* 進化等級記在 P.evo['v2:怪獸id']（新門檻）。舊的記錄第一次看到時換算一次：還沒到新門檻的退回對應等級，
+   之後抓到門檻要再按一次「可以進化！」才會進化（有進化動畫） */
+function evoLevel(id){
+  const k2='v2:'+id;
+  if(P.evo[k2]==null&&P.evo[id]){P.evo[k2]=Math.max(1,Math.min(P.evo[id],evoAllowedFor(id)));try{store.set(progKey(),P)}catch(e){}}
+  return Math.min(P.evo[k2]||1,evoAllowedFor(id));
+}
 const evoAllowed=n=>n>=6?3:n>=3?2:1;
 const evoName=(k,lv)=>lv===3?'極·'+k.n:lv===2?'超·'+k.n:k.n;
 const lvText=lv=>lv===3?'MAX':'Lv.'+lv;
@@ -1275,7 +1315,7 @@ function evolve(id){
   const k=KAIJU.find(x=>x.id===id),lv=evoLevel(id);
   if(!k||lv>=3||evoAllowedFor(id)<=lv)return;
   if(preview()){previewToast();return}
-  P.evo[id]=lv+1;logEv(`怪獸進化：${k.n} → ${evoName(k,lv+1)}`);
+  P.evo['v2:'+id]=lv+1;logEv(`怪獸進化：${k.n} → ${evoName(k,lv+1)}`);
   evoAnim(id,lv+1);progChanged();render();
 }
 function evoAnim(id,lv){
@@ -1294,7 +1334,7 @@ function catchAnim(key,label){
   document.querySelectorAll('.catch').forEach(e=>e.remove());
   const el=document.createElement('div');el.className='catch';
   const sh=isShiny(key);
-  el.innerHTML=`<div class="alert">⚠ MONSTER ALERT</div><br>${kaijuSVG(sp,{size:150,lv:evoLevel(sp.id),shiny:sh})}<br><div class="t">${label?esc(label)+'　':''}${sh?'✨異色！':''}${first?'新怪獸！':'抓到'}${esc(sp.n)}${sp.r>1?'（'+RARITY[sp.r]+'）':''}</div>`;
+  el.innerHTML=`<div class="alert">⚠ MONSTER ALERT</div><br>${kaijuSVG(sp,{size:150,lv:evoLevel(sp.id),shiny:sh,stars:starsOf(sp.id)})}<br><div class="t">${label?esc(label)+'　':''}${sh?'✨異色！':''}${first?'新怪獸！':'抓到'}${esc(sp.n)}${sp.r>1?'（'+RARITY[sp.r]+'）':''}</div>`;
   document.body.appendChild(el);setTimeout(()=>el.remove(),2000);
 }
 const stampCount=()=>Object.keys(P.got).filter(k=>k.startsWith('s|')).length;
@@ -1339,8 +1379,8 @@ const ALL_BADGES=[
   {id:'star50',i:'🥚',n:'怪獸訓練師',d:'總共抓到 50 隻怪獸',ok:()=>starCount()>=50},
   {id:'star100',i:'🏆',n:'怪獸大師',d:'總共抓到 100 隻怪獸',ok:()=>starCount()>=100},
   {id:'dex10',i:'📖',n:'圖鑑 10 種',d:'圖鑑裡收集到 10 種不同的怪獸',ok:()=>Object.keys(dexCounts()).length>=10},
-  {id:'evo1',i:'⚡',n:'第一次進化',d:'在圖鑑讓一隻怪獸進化',ok:()=>Object.values(P.evo).some(v=>v>=2)},
-  {id:'evomax',i:'👑',n:'極限進化',d:'讓一隻怪獸進化到 MAX',ok:()=>Object.values(P.evo).some(v=>v>=3)},
+  {id:'evo1',i:'⚡',n:'第一次進化',d:'在圖鑑讓一隻怪獸進化',ok:()=>KAIJU.some(k=>evoLevel(k.id)>=2)},
+  {id:'evomax',i:'👑',n:'極限進化',d:'讓一隻怪獸進化到 MAX',ok:()=>KAIJU.some(k=>evoLevel(k.id)>=3)},
   {id:'shiny1',i:'✨',n:'異色獵人',d:'抓到第一隻異色怪獸',ok:()=>KAIJU.some(k=>shinyOwned(k.id))},
   {id:'dexall',i:'🌈',n:'圖鑑全收集',d:'20 種怪獸全部收集到',ok:()=>Object.keys(dexCounts()).length>=KAIJU.length},
   {id:'streak3',i:'🔥',n:'連續 3 天',d:'連續 3 天都有上課',ok:()=>streak()>=3},
@@ -1386,7 +1426,9 @@ function previewToast(){if(!previewTold){previewTold=true;toast(kidName()+'沒�
 function award(k){
   if(preview()){previewToast();return false}
   if(P.got[k])return false;
+  const spid=speciesOf(k).id,stB=starsOf(spid);
   P.got[k]=today();P.days[today()]=1;
+  {const stA=starsOf(spid);if(stA>stB){const kk=KAIJU.find(x=>x.id===spid);setTimeout(()=>toast(`${evoName(kk,3)} 升到 ${stA} 顆星・${HALO_TIERS[stA].name}光環！`),2300)}}
   if(P.del&&P.del[k]){P.again=P.again||{};P.again[k]=Date.now()}   // 之前刪掉的，這次重新抓到
   catchAnim(k,arguments[1]);
   progChanged();return true;
@@ -1400,7 +1442,7 @@ function mergeProg(inc,quiet){
   if(+inc.seen>(P.seen||0)){P.seen=+inc.seen;changed=true}   // 最近上線時間：取比較晚的
   ['del','again'].forEach(f=>{const src=inc[f];if(!src||typeof src!=='object')return;P[f]=P[f]||{};for(const k in src)if(+src[k]>(+P[f][k]||0)){P[f][k]=+src[k];changed=true}});
   if(applyDel())changed=true;
-  if(inc.evo&&typeof inc.evo==='object')for(const k in inc.evo){const v=+inc.evo[k]||1;if(v>(P.evo[k]||1)){P.evo[k]=v;changed=true;if(booted&&status==='on'&&!quiet)evoAnim(k,v)}}
+  if(inc.evo&&typeof inc.evo==='object')for(const k in inc.evo){const v=+inc.evo[k]||1;if(v>(P.evo[k]||1)){P.evo[k]=v;changed=true;if(booted&&status==='on'&&!quiet&&k.startsWith('v2:'))evoAnim(k.slice(3),v)}}
   if(!quiet&&booted&&status==='on'&&newGot.length&&newGot.length<=2)newGot.forEach(k=>catchAnim(k));
   if(changed){checkBadges();if(quiet)celeQueue.length=q0;store.set(progKey(),P);scheduleSave();updateCounters();showCele();if(nav.u<0)render()}
   return changed;
@@ -1450,7 +1492,7 @@ function summary(){
   const topics=allTopics().map(([u,t])=>{const U=UNITS[u],T=U.topics[t],r=topicStars(u,t),tid=tidOf(u,t);
     return [U.en+' '+U.zh,T.title,'★'.repeat(r.rate)+'☆'.repeat(3-r.rate),r.got+' / '+r.all,P.topics[tid]||'']});
   const badges=BADGES.map(b=>[b.i+' '+b.n,b.d,badgeHas(b.id)]);
-  const overview=[['學生',kidName()],['課程',(curCourse()||{}).name||'尚未安排'],['怪獸總數',starCount()],['進化的怪獸',Object.values(P.evo).filter(v=>v>=2).length],['異色怪獸',KAIJU.filter(k=>shinyOwned(k.id)).length],['圖鑑種類',Object.keys(dexCounts()).length+' / '+KAIJU.length],[''+PN()+'印章',stampCount()],['完成主題',Object.keys(P.topics).length+' / '+allTopics().length],
+  const overview=[['學生',kidName()],['課程',(curCourse()||{}).name||'尚未安排'],['怪獸總數',starCount()],['進化的怪獸',KAIJU.filter(k=>evoLevel(k.id)>=2).length],['異色怪獸',KAIJU.filter(k=>shinyOwned(k.id)).length],['圖鑑種類',Object.keys(dexCounts()).length+' / '+KAIJU.length],[''+PN()+'印章',stampCount()],['完成主題',Object.keys(P.topics).length+' / '+allTopics().length],
     ['徽章',BADGES.filter(b=>badgeHas(b.id)).length+' / '+BADGES.length],['連續上課天數',streak()+' 天'],['總上課天數',Object.keys(P.days).length+' 天'],['最近上線',P.seen?new Date(P.seen).toLocaleString('zh-TW',{year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'}):'還沒上線過']];
   return {topics,badges,overview};
 }
@@ -2065,7 +2107,7 @@ function catchListHTML(){
   if(!ks.length)return '<p class="hint">最近 3 天還沒有抓到怪獸。</p>';
   const dl=d=>d===days[0]?'今天':d===days[1]?'昨天':'前天';
   return `<p class="hint">共 ${ks.length} 隻，最新的在最上面${ks.length>4?'，往下滑看更多':''}。</p><div class="catchrows">`+ks.map(k=>{const sp=speciesOf(k);const tid=k.split('|')[1]||'';
-    return `<div class="catchrow" data-ck="${esc(k)}">${kaijuSVG(sp,{size:44,lv:evoLevel(sp.id),shiny:isShiny(k)})}<span><b>${esc(sp.n)}</b><small>${esc(tidName(tid))}　${esc(keyLabel(k))}</small></span><span style="flex:1"></span><span class="hint">${dl(P.got[k])}</span><button class="toggle ckdel">刪除</button></div>`}).join('')+'</div>';
+    return `<div class="catchrow" data-ck="${esc(k)}">${kaijuSVG(sp,{size:44,lv:evoLevel(sp.id),shiny:isShiny(k),stars:starsOf(sp.id)})}<span><b>${esc(sp.n)}</b><small>${esc(tidName(tid))}　${esc(keyLabel(k))}</small></span><span style="flex:1"></span><span class="hint">${dl(P.got[k])}</span><button class="toggle ckdel">刪除</button></div>`}).join('')+'</div>';
 }
 function bindCatches(){
   document.querySelectorAll('.catchrow .ckdel').forEach(b=>b.onclick=()=>{
@@ -2119,12 +2161,13 @@ let dexTab='dex';const shinyView=new Set(),weakOpen=new Set();
 function badgesHTML(){
   const c=dexCounts(),kinds=Object.keys(c).length,bossGot=Object.keys(BOSSES).filter(id=>badgeHas(id)).length;
   const mon=(k,i,n,locked)=>{
-    const boss=k.r===4,lv=boss?1:evoLevel(k.id),can=!boss&&!locked&&evoAllowedFor(k.id)>lv,learned=boss?0:learnedTexts(k.id).length,total=boss?0:speciesTexts(k.id).length,sh=!boss&&!locked&&shinyOwned(k.id),view=sh&&shinyView.has(k.id);
+    const boss=k.r===4,lv=boss?1:evoLevel(k.id),st=boss||locked?0:starsOf(k.id,n),can=!boss&&!locked&&evoAllowedFor(k.id)>lv,learned=boss?0:learnedTexts(k.id).length,total=boss?0:speciesTexts(k.id).length,sh=!boss&&!locked&&shinyOwned(k.id),view=sh&&shinyView.has(k.id);
     const evoUI=boss||locked?'':can?`<button class="evobtn" data-evo="${k.id}">⚡ 可以進化！</button>`
-      :lv<3?`<span class="evohint">再抓 ${(lv===1?EVO2:EVO3)-n} 隻可以進化</span>`:`<span class="evohint">已經是最強型態</span>`;
+      :lv<3?`<span class="evohint">再抓 ${(lv===1?evoTh(k.id).e2:evoTh(k.id).e3)-n} 隻可以進化</span>`
+      :st<5?`<span class="evohint">再抓 ${nextStarAt(k.id,st)-n} 隻得到下一顆星</span>`:`<span class="evohint">整本全部抓到了！</span>`;
     return `<div class="mon r${k.r} ${locked?'locked':''} ${lv===3?'max':''}"><span class="no">FILE No.${String(i+1).padStart(2,'0')}</span>${n?`<span class="cnt">×${n}</span>`:''}
     ${!boss&&!locked?`<span class="lvtag">${lvText(lv)}</span>`:''}${sh?`<button class="shinyt ${view?'on':''}" data-shiny="${k.id}">${view?'看原色':'✨ 看異色'}</button>`:''}
-    ${kaijuSVG(k,{size:110,locked,lv,shiny:view})}${locked?'<span class="stampc">CLASSIFIED</span>':''}<b>${locked?'機密資料':esc(boss?k.n:evoName(k,lv))}</b><span class="rar">${RARITY[k.r]}</span>${evoUI}
+    ${kaijuSVG(k,{size:110,locked,lv,shiny:view,stars:st})}${locked?'<span class="stampc">CLASSIFIED</span>':''}<b>${locked?'機密資料':esc(boss?k.n:evoName(k,lv))}</b>${lv===3&&!boss&&!locked?`<span class="stars">${'★'.repeat(st)}<i>${'★'.repeat(5-st)}</i> ${HALO_TIERS[st].name}</span>`:''}<span class="rar">${RARITY[k.r]}</span>${evoUI}
     <div class="facts"><span><i>威脅等級　</i>${THREAT[k.r]}</span><span><i>出沒地點　</i>${locked?habPad(['？？？']):habitatHTML(k)}</span><span class="weakrow"><i>弱點　　　</i>${locked?'？？？':weakHTML(k)}</span></div>
     <small>${locked?(k.r===4?'這一區的怪獸全部抓到就會現身':'繼續答對題目就有機會遇到'):'老家：'+esc(k.h)+'。'+esc(k.d)}</small></div>`};
   const got=BADGES.filter(b=>badgeHas(b.id)).length;
@@ -2132,7 +2175,7 @@ function badgesHTML(){
   <div class="filehead"><h1>怪獸研究所</h1><span>已收服 ${kinds} / ${KAIJU.length} 種，總共抓到 ${starCount()} 隻</span></div>
   <div class="tabs"><button id="tabDex" class="${dexTab==='dex'?'cur':''}">📁 怪獸檔案</button><button id="tabBadge" class="${dexTab==='badge'?'cur':''}">🏅 勳章 ${got}/${BADGES.length}</button></div>
   ${dexTab==='dex'?`
-  <p class="hint">答對題目、排對句子、${PN()}蓋章，都會抓到一隻怪獸。稀有和傳說的怪獸很難遇到！同一種抓到 ×3 可以進化，×5 進化成最強型態。</p>
+  <p class="hint">答對題目、排對句子、${PN()}蓋章，都會抓到一隻怪獸。稀有和傳說的怪獸很難遇到！同一種怪獸抓得越多越強：先進化成超·、再進化成 MAX，MAX 之後還能集星星，光環從銅、銀、金、白金、鑽石一路變成彩虹。</p>
   <div class="dexsec"><b>野生怪獸</b>${kinds} / ${KAIJU.length}</div>
   <div class="dex">${KAIJU.map((k,i)=>mon(k,i,c[k.id]||0,!c[k.id])).join('')}</div>
   <div class="dexsec"><b>關主怪獸</b>${bossGot} / ${Object.keys(BOSSES).length}，每一區的怪獸全部抓到，那一區的關主就會現身</div>
@@ -2726,7 +2769,7 @@ const pageW=()=>{const p=document.getElementById('page');return (p&&p.getBoundin
    - 平板從休眠/背景回來時，有新版就馬上換
    - 開著的時候每 1 分鐘看一次；只要 10 秒沒碰畫面就換（寫字寫到一半不會換）
    - 換之前把目前的畫面（第幾課第幾步、寫的字、選的答案、捲到哪）記下來，換好後回到原畫面 */
-const APP_VER='2026-11-23f';
+const APP_VER='2026-11-25b';
 let newVer=null,lastTouch=Date.now();
 document.addEventListener('pointerdown',()=>{lastTouch=Date.now()},{capture:true});
 document.addEventListener('keydown',()=>{lastTouch=Date.now()},{capture:true});
