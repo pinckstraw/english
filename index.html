@@ -2539,7 +2539,8 @@ function layoutBlank(ctx,rows){
   const M=metrics(ctx,140);
   return Object.assign(M,{lines:Array(rows).fill(''),H:Math.round(M.rowH*rows+20)});
 }
-function penWidth(L){return Math.max(16,Math.round(L.size*.15))}   // 跟範字的筆畫差不多粗
+// 寫字板的筆跟右邊「畫筆」一樣粗：畫筆是整頁寬的 16/1000，換算成寫字板自己的寬度
+function penWidth(L){const pg=document.getElementById('page'),cv=document.getElementById('board');const pw=pg?pg.clientWidth:820,bw=cv&&cv.clientWidth?cv.clientWidth:pw;return Math.round(16*pw/bw*10)/10}
 function guideImage(line,L,s){
   // 先把範字畫在暫存畫布上，之後分三段貼進四線格
   const key=line+'|'+L.size+'|'+s;board.cache=board.cache||{};if(board.cache[key])return board.cache[key];
@@ -2620,7 +2621,13 @@ function inkRedraw(){
   drawStrokes(ctx,S.boards[inkKey()]||[]);
 }
 function renderPenbar(){
-  const pb=$('#penbar');document.body.classList.toggle('pen',penOn);
+  const pb=$('#penbar');
+  // 寫字的題目（聽寫、描寫）：右邊的畫筆收起來，直接在寫字板上寫
+  const T=nav.u>=0&&UNITS[nav.u]?UNITS[nav.u].topics[nav.t]:null,stp=T?T.steps[nav.s]:null;
+  if(stp&&stp.type==='write'){penOn=false;document.body.classList.remove('pen');
+    pb.innerHTML=role==='mom'?`<button id="musicT" class="${S.music?'on':''}"><span class="ic">🎵</span>${S.music?'播放中':'播音樂'}</button>`:'';
+    const mt=$('#musicT');if(mt)mt.onclick=openMusicPanel;return}
+  document.body.classList.toggle('pen',penOn);
   pb.innerHTML=`<button class="pen ${penOn?'on':''}" id="penT"><span class="ic">✏️</span>${penOn?'畫筆中<br>按這裡收起':'畫筆'}</button>`+
     (penOn?`<button id="penU"><span class="ic">↶</span>復原</button>`:'')+
     ((S.boards[inkKey()]||[]).length?`<button id="penC"><span class="ic">🧽</span>擦掉畫記</button>`:'')+
@@ -2769,7 +2776,7 @@ const pageW=()=>{const p=document.getElementById('page');return (p&&p.getBoundin
    - 平板從休眠/背景回來時，有新版就馬上換
    - 開著的時候每 1 分鐘看一次；只要 10 秒沒碰畫面就換（寫字寫到一半不會換）
    - 換之前把目前的畫面（第幾課第幾步、寫的字、選的答案、捲到哪）記下來，換好後回到原畫面 */
-const APP_VER='2026-11-25b';
+const APP_VER='2026-11-26a';
 let newVer=null,lastTouch=Date.now();
 document.addEventListener('pointerdown',()=>{lastTouch=Date.now()},{capture:true});
 document.addEventListener('keydown',()=>{lastTouch=Date.now()},{capture:true});
