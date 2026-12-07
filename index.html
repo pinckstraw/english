@@ -2354,11 +2354,18 @@ function sentVariant(T,en,seed){
 function writePlan(T,st){
   const n=st.items.length,i=Math.min(nav.sub,n-1),sd=roundSeed(key());
   const oi=st.dict?shuffle([...Array(n).keys()],sd+'ord')[i]:i;
-  const orig=st.items[oi];
-  const v=T.kind==='pattern'?sentVariant(T,orig,sd+'s'+oi):{en:orig,zh:''};
+  const v=T.kind==='pattern'?uniqueVariants(T,st.items,sd+'s')[oi]:{en:st.items[oi],zh:''};
   return {i,oi,txt:v.en,zh:v.zh};
 }
-const buildSent=(T,i)=>sentVariant(T,T.build[i],roundSeed(key())+'b'+i).en;
+// 一整組句子一起換字：換完如果跟同一組的其他句子一樣（例如 It's a book. 換成 It's an eraser.，跟下一句重複），就用原句
+function uniqueVariants(T,list,seed){
+  const out=[],seen=new Set(list);
+  list.forEach((en,i)=>{let v=sentVariant(T,en,seed+i);
+    if(v.en!==en&&(seen.has(v.en)||out.some(o=>o.en===v.en)))v={en,zh:sentenceZh(T,en)};
+    out.push(v);seen.add(v.en)});
+  return out;
+}
+const buildSent=(T,i)=>uniqueVariants(T,T.build,roundSeed(key())+'b')[i].en;
 function quizItems(T,st){
   const k=key();
   const sd=roundSeed(k);
@@ -2945,7 +2952,7 @@ function certHTML(){
    - 平板從休眠/背景回來時，有新版就馬上換
    - 開著的時候每 1 分鐘看一次；只要 10 秒沒碰畫面就換（寫字寫到一半不會換）
    - 換之前把目前的畫面（第幾課第幾步、寫的字、選的答案、捲到哪）記下來，換好後回到原畫面 */
-const APP_VER='2026-12-07b';
+const APP_VER='2026-12-07c';
 let newVer=null,lastTouch=Date.now();
 document.addEventListener('pointerdown',()=>{lastTouch=Date.now()},{capture:true});
 document.addEventListener('keydown',()=>{lastTouch=Date.now()},{capture:true});
