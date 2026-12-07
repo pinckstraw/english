@@ -2369,7 +2369,13 @@ const buildSent=(T,i)=>uniqueVariants(T,T.build,roundSeed(key())+'b')[i].en;
 function quizItems(T,st){
   const k=key();
   const sd=roundSeed(k);
-  if(st.mode==='qa')return shuffle(T.qa,sd+'q').map((q,i)=>{const v=qaVariant(q,sd+'v'+i);return {q:v[0],ans:v[1],base:qaKeyText(T,T.qa.indexOf(q)),opts:shuffle([v[1],...v[2]],sd+'o'+i)}});
+  if(st.mode==='qa'){
+    // 同一回合不出現一樣的問句：換字後撞到就用原題；原題也一樣（課本本來就有兩題同問句、答案不同）就這回合先出一題，下回合換另一題
+    const used=new Set(),out=[];
+    shuffle(T.qa,sd+'q').forEach((q,i)=>{let v=qaVariant(q,sd+'v'+i);if(used.has(v[0]))v=q;if(used.has(v[0]))return;
+      used.add(v[0]);out.push({q:v[0],ans:v[1],base:qaKeyText(T,T.qa.indexOf(q)),opts:shuffle([v[1],...v[2]],sd+'o'+i)})});
+    return out;
+  }
   const pool=T.kind==='phonics'?T.groups.flatMap(g=>g.words):T.words;
   let list;
   if(T.kind==='vocab'){
@@ -2859,12 +2865,16 @@ function finalItems(){
   const qa=(x,seed)=>{const v=qaVariant(x.q,seed+'v',x.ui);return {type:'qa',tag:x.U.en+'・怎麼回答？',q:v[0],say:v[0],ans:v[1],opts:shuffle([v[1],...v[2]],seed+'s')}};
   const plan=shuffle(['qa','qa','qa','qa','qa','cloze','cloze','cloze','cloze','zh2en','zh2en','zh2en','listen','listen','listen'],sd+'plan');
   const qs=shuffle(qas,sd+'q'),ss=shuffle(sents,sd+'s');let qi=0,si=0;const used=new Set();
+  // 同一場不出現看起來一樣的題目（同一句問句、同一個填空句、同一句中文）
+  const shown=new Set(),pk=it=>it.type==='listen'?'L:'+it.say:it.type==='zh2en'?'Z:'+it.zh:(it.q||'');
+  const okIt=it=>it&&!shown.has(pk(it))&&!(it.type!=='listen'&&shown.has('L:'+it.say))&&!(it.type==='listen'&&[...pick].some(o=>o.say===it.say));
+  const nextQa=i=>{while(qi<qs.length){const it=qa(qs[qi++],sd+i);if(okIt(it))return it}return null};
   plan.forEach((ty,i)=>{let it=null;
-    if(ty==='qa'&&qi<qs.length)it=qa(qs[qi++],sd+i);
+    if(ty==='qa')it=nextQa(i);
     for(let tries=0;!it&&tries<ss.length*2;tries++){const x=ss[si++%ss.length];if(used.has(ty+x.en))continue;
-      const f=ty==='cloze'?cloze:ty==='zh2en'?zh2en:ty==='listen'?listen:listen;it=f(x,sd+i+'_'+tries);if(it)used.add(ty+x.en)}
-    if(!it&&qi<qs.length)it=qa(qs[qi++],sd+i);
-    if(it)pick.push(it)});
+      const f=ty==='cloze'?cloze:ty==='zh2en'?zh2en:listen;const c=f(x,sd+i+'_'+tries);if(okIt(c)){it=c;used.add(ty+x.en)}}
+    if(!it)it=nextQa(i);
+    if(it){pick.push(it);shown.add(pk(it))}});
   return pick.slice(0,FINAL_N);
 }
 function finalHits(items){return items.filter((it,i)=>{const p=S.picks['final-'+i];return p!=null&&it.opts[p]===it.ans}).length}
@@ -2952,7 +2962,7 @@ function certHTML(){
    - 平板從休眠/背景回來時，有新版就馬上換
    - 開著的時候每 1 分鐘看一次；只要 10 秒沒碰畫面就換（寫字寫到一半不會換）
    - 換之前把目前的畫面（第幾課第幾步、寫的字、選的答案、捲到哪）記下來，換好後回到原畫面 */
-const APP_VER='2026-12-07c';
+const APP_VER='2026-12-07d';
 let newVer=null,lastTouch=Date.now();
 document.addEventListener('pointerdown',()=>{lastTouch=Date.now()},{capture:true});
 document.addEventListener('keydown',()=>{lastTouch=Date.now()},{capture:true});
