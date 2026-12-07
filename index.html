@@ -340,6 +340,34 @@ body.night .badge small{color:var(--n-muted)}
 .tip.ghost,.teachbar.ghost{visibility:hidden}
 .hab{display:inline-flex;flex-direction:column;vertical-align:top}
 .unexplored{opacity:.4}
+.fbox{background:radial-gradient(circle at 50% 22%,#3b1240,#0a0f1c 70%);border-radius:26px;border:3px solid var(--ink);padding:16px;display:grid;gap:8px;color:#fff}
+.fhead{display:flex;align-items:center;gap:10px}.fhead b{font-size:20px;white-space:nowrap}.hpn{color:#ff8a8a}
+.hpbar{flex:1;display:flex;gap:3px}.hpseg{flex:1;height:20px;border-radius:5px;background:#3a3550;border:2px solid #0a0f1c}.hpseg.on{background:linear-gradient(#ff6b6b,#c0182c)}
+.fboss{display:flex;justify-content:center;margin:-4px 0 -14px}.fboss.hit svg{animation:bosshit .5s}
+@keyframes bosshit{0%,100%{transform:none}25%{transform:translateX(-10px) rotate(-4deg);filter:brightness(2)}75%{transform:translateX(10px) rotate(4deg)}}
+.fcard{background:var(--card);color:var(--ink);border:3px solid #ffd84d;border-radius:22px;padding:14px;display:grid;gap:10px}
+.ftag{font-size:14px;background:#ffe8a6;border-radius:10px;padding:3px 10px}
+.fprompt{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.fq{font-size:26px;line-height:1.35}.fq.en{font-family:var(--en)}.fprompt .z{font-size:18px;color:var(--muted)}
+.fq .blank{color:var(--coral);letter-spacing:2px}
+.dawn{position:relative;height:430px;border-radius:18px;overflow:hidden;background:linear-gradient(#ff9a76,#ffcf8a 40%,#ffe9b8 58%,#b9e3ff)}
+.dawn .sun{position:absolute;left:50%;top:120px;transform:translateX(-50%);width:150px;height:150px;border-radius:50%;background:radial-gradient(#fff6c8,#ffd23f 60%,#ffb13f);box-shadow:0 0 80px 30px #ffe48a;animation:sunup 2.5s ease-out}
+@keyframes sunup{from{top:330px;opacity:.3}}
+.dawnt{position:absolute;top:16px;width:100%;text-align:center;display:grid;gap:4px}.dawnt b{font:900 36px var(--zh);color:#5b2a1e;text-shadow:0 3px 0 #fff}.dawnt span{font-size:18px;color:#6b3b2a}
+.blds{position:absolute;bottom:96px;left:0;right:0;display:flex;align-items:flex-end;justify-content:space-around}
+.bld{background:#3a2f5c;border-radius:4px 4px 0 0;display:flex;flex-wrap:wrap;align-content:flex-start;padding:5px;box-sizing:border-box}
+.bld .win{display:inline-block;width:8px;height:8px;margin:4px;background:#ffe48a;box-shadow:0 0 6px #ffd84d;animation:lighton 2s ease-out}.bld .win.w2{background:#ffd2a0}
+@keyframes lighton{from{background:#2a2244;box-shadow:none}}
+.dawn .road{position:absolute;bottom:0;left:0;right:0;height:100px;background:#4a4458;border-top:4px solid #2a2438}
+.parade{position:absolute;bottom:14px;left:0;right:0;display:flex;justify-content:center;gap:2px;animation:parade 3s ease-out}
+@keyframes parade{from{transform:translateX(-110%)}}
+.cert{background:#2b2440;border-radius:22px;padding:18px}
+.cin{background:#fffaf0;border:10px double #d4a63a;border-radius:18px;padding:22px 26px;text-align:center;color:#5b3a1e;display:grid;gap:6px}
+.ceng{font:700 15px var(--en);letter-spacing:6px;color:#b08a3a}.ctitle{font:900 38px var(--zh)}.cgr{font-size:19px;margin-top:8px}
+.cname{font:900 50px var(--zh);color:#c0392b;border-bottom:3px solid #e8d3a8;justify-self:center;padding:0 30px}
+.cline{font-size:19px;line-height:1.7}.cstats{display:flex;justify-content:space-around;margin:12px 0 6px;padding:12px;background:#fff3d6;border-radius:14px}
+.cstat{display:grid;justify-items:center}.cstat b{font:800 32px var(--en);color:#7a4a12}.cstat span{font-size:14px;color:#7a5a3a}
+.cfoot{display:flex;justify-content:space-between;align-items:flex-end;text-align:left;font-size:16px}
+
 .mon .stars{display:block;color:#ffd84d;font-size:15px;letter-spacing:1px;margin-top:2px}.mon .stars i{font-style:normal;opacity:.25}
 .halospin{transform-origin:60px 78px;animation:halospin 18s linear infinite}@keyframes halospin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.halospin{animation:none}}
@@ -1001,10 +1029,11 @@ const HALO_TIERS=[
   {name:'金',  c:['#fff3a6','#ffd400','#c79100'],glow:'#ffe14d'},
   {name:'白金',c:['#ffffff','#d9fbff','#8fd3e0'],glow:'#e8fdff'},
   {name:'鑽石',c:['#ffffff','#7fe3ff','#3a7bff'],glow:'#9eeaff'},
-  {name:'彩虹',c:null,glow:'#fff1a8'}];
+  {name:'彩虹',c:null,glow:'#fff1a8'},
+  {name:'魔王',c:['#ff9a9a','#c0182c','#3a0010'],glow:'#ff3355'}];   // 最終魔王專用的暗紅光環
 let haloUid=0;
 function maxHalo(st,C){
-  st=Math.max(0,Math.min(5,st|0));const T=HALO_TIERS[st],id='h'+(++haloUid);
+  st=Math.max(0,Math.min(6,st|0));const T=HALO_TIERS[st],id='h'+(++haloUid);
   const grad=T.c?`<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${T.c[0]}"/><stop offset=".5" stop-color="${T.c[1]}"/><stop offset="1" stop-color="${T.c[2]}"/></linearGradient>`
     :`<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5f6d"/><stop offset=".25" stop-color="#ffc371"/><stop offset=".5" stop-color="#7cf29c"/><stop offset=".75" stop-color="#5ab8ff"/><stop offset="1" stop-color="#c77dff"/></linearGradient>`;
   const fill=`url(#${id})`;
@@ -1260,9 +1289,11 @@ function difficultyOf(key){
 const ODDS={1:[85,98],2:[65,94],3:[40,82]};   // [常見上限, 稀有上限]，其餘是傳說
 // 每個字/句子固定對應一種怪獸，每種怪獸分到的字一樣多（差最多 1 個）
 // 最難的句子給傳說、比較難的給稀有、其餘給常見
+// 「怎麼回答？」同一個問句出現兩次（答案不同）時，第二題的怪獸另外記（加上 #2），不然兩題只算一隻
+function qaKeyText(T,qi){const q=T.qa[qi][0];let n=0;for(let j=0;j<qi;j++)if(T.qa[j][0]===q)n++;return n?q+' #'+(n+1):q}
 function allKeys(){const keys=[];
   UNITS.forEach(u=>u.topics.forEach(T=>{const tid=u.id+'-'+T.id;T.steps.forEach((st,si)=>{
-    if(st.type==='quiz'){if(st.mode==='qa')T.qa.forEach(q=>keys.push('q|'+tid+'|'+si+'|'+q[0]));else poolOf(T).forEach(w=>keys.push('q|'+tid+'|'+si+'|'+w.en))}
+    if(st.type==='quiz'){if(st.mode==='qa')T.qa.forEach((q,qi)=>keys.push('q|'+tid+'|'+si+'|'+qaKeyText(T,qi)));else poolOf(T).forEach(w=>keys.push('q|'+tid+'|'+si+'|'+w.en))}
     if(st.type==='build')T.build.forEach((x,i)=>keys.push('b|'+tid+'|'+si+'|'+i));
     if(st.type==='write')st.items.forEach((x,i)=>keys.push('s|'+tid+'|'+si+'|'+i));})}));
   return keys}
@@ -1763,6 +1794,8 @@ function renderInner(){
   const app=$('#app');
   if(nav.u===-3){app.innerHTML=whiteboardHTML();renderChip();bindWhiteboard();return}
   if(nav.u===-2){app.innerHTML=badgesHTML();bindDex();renderChip();return}
+  if(nav.u===-4){app.innerHTML=finalHTML();bindFinal();renderChip();return}
+  if(nav.u===-5){app.innerHTML=certHTML();$('#home').onclick=()=>go({u:-1});renderChip();return}
   if(nav.u<0){app.innerHTML=homeHTML();bindHome();renderChip();renderSheetState();return}
   const U=UNITS[nav.u],T=U.topics[nav.t],st=T.steps[nav.s];
   app.innerHTML=`
@@ -1941,15 +1974,19 @@ function mapSVG(){
     y=top+h+30;
   });
   addPt(XR,y+70);
-  const allDone=ids.every(([u,t])=>P.topics[tidOf(u,t)]);
-  out+=`<g><rect x="${XR-300}" y="${y+40}" width="460" height="110" rx="12" fill="#0a0f1c" stroke="#ffd400" stroke-width="4"/>
+  // 最終任務：每一區的關主都收服後，最終魔王「字典巨獸」現身；打倒後城市天亮、可以看結業證書
+  const fs=finalState(),fx=XR-70;
+  out+=`<g ${fs!=='locked'?'class="node finalnode" data-final="1" role="button" aria-label="最終魔王"':''}>
+    ${fs!=='locked'?`<path d="M${fx-40} ${y+60} L${fx-170} ${y-150} L${fx+170} ${y-150} L${fx+40} ${y+60} Z" fill="url(#beam)" opacity=".7"/>`:''}
+    <svg x="${fx-110}" y="${y-170}" width="220" height="220" viewBox="0 0 100 100">${kaijuSVG(FINAL_BOSS,{size:100,locked:fs==='locked',lv:3,stars:6})}</svg>
+    <rect x="${XR-300}" y="${y+40}" width="460" height="110" rx="12" fill="#0a0f1c" stroke="${fs==='ready'?'#ff3b3b':'#ffd400'}" stroke-width="4"/>
     <rect x="${XR-300}" y="${y+40}" width="460" height="16" fill="url(#haz)"/>
-    <text x="${XR-70}" y="${y+96}" text-anchor="middle" font-family="${HD}" font-size="30" fill="#ffd400">${allDone?'MISSION COMPLETE':'FINAL MISSION'}</text>
-    <text x="${XR-70}" y="${y+132}" text-anchor="middle" font-family="${ZH}" font-weight="900" font-size="24" fill="#fff">${allDone?'任務完成！'+esc(((curCourse()||{}).term)||'')+'全破關':'最終任務：全部關卡破關'}</text>
+    <text x="${fx}" y="${y+96}" text-anchor="middle" font-family="${HD}" font-size="30" fill="${fs==='ready'?'#ff6b6b':'#ffd400'}">${fs==='done'?'MISSION COMPLETE':'FINAL MISSION'}</text>
+    <text x="${fx}" y="${y+132}" text-anchor="middle" font-family="${ZH}" font-weight="900" font-size="24" fill="#fff">${fs==='done'?'城市恢復和平！點這裡看結業證書':fs==='ready'?'⚔ 最終魔王現身！點這裡挑戰':'最終任務：收服每一區的關主'}</text>
     </g>`;
   const H=y+210;const d=smoothPath(pts);
   const road=`<path d="${d}" fill="none" stroke="#000" stroke-width="54" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#2a2f3a" stroke-width="44" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#ffd400" stroke-width="4" stroke-dasharray="18 16"/>`;
-  return `<div class="mapbox n"><svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg"><rect width="${W}" height="${H}" fill="url(#sky)"/>${head}${bg}${road}${out}</svg></div>`;
+  return `<div class="mapbox n"><svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg"><rect width="${W}" height="${H}" fill="url(#sky)"/>${fs==='done'?dawnHead(W):head}${bg}${road}${out}</svg></div>`;
 }
 function homeHTML(){
   const c=curCourse(),stu=curStu()||{};
@@ -2048,6 +2085,7 @@ function bindHome(){
   // 學生平板要改回媽媽模式：長按標題 3 秒，再確認一次（藏起來，避免小朋友誤按）
   const tl=document.getElementById('titleLock');
   document.querySelectorAll('.node[data-u]').forEach(b=>b.onclick=()=>go({u:+b.dataset.u,t:+b.dataset.t,s:0,sub:0}));
+  const fn=document.querySelector('.finalnode');if(fn)fn.onclick=()=>go(finalState()==='done'?{u:-5}:{u:-4,sub:0});
   const q=id=>document.getElementById(id);
   if(q('asMom'))q('asMom').onclick=()=>{const v=(q('pnIn')&&q('pnIn').value.trim())||'媽媽';if(v!==parentWord){parentWord=v;store.set('parentWord',v)}startMom();openSettings();if(sheetURL)loadSheet();toast(STUDENTS.length&&sheetURL?'歡迎，'+PN()+'！':'教室開好了，按「複製連結」傳給孩子')};   // 已接試算表：馬上拿共用的教室代碼
   if(q('asKid'))q('asKid').onclick=()=>{const v=q('codein').value.trim();if(!/^\d{6}$/.test(v)){toast('請輸入 6 位數代碼');return}startKid(v)};
@@ -2187,7 +2225,7 @@ function badgesHTML(){
 // 弱點＝他用哪個字/句子抓到這隻怪獸（最近抓到的排前面）
 function keyText(k){const p=k.split('|');if(p.length<4)return null;const cut=p[1].indexOf('-'),uid=p[1].slice(0,cut),tid2=p[1].slice(cut+1);
   const u=UNITS.find(x=>x.id===uid);const T=u&&u.topics.find(t=>t.id===tid2);if(!T)return null;
-  if(p[0]==='q')return /^\d+$/.test(p[3])?null:p[3];
+  if(p[0]==='q')return /^\d+$/.test(p[3])?null:p[3].replace(/ #\d+$/,'');   // 重複問句的第二題跟第一題是同一種怪獸
   const i=+p[3],st=T.steps[+p[2]];
   if(p[0]==='b')return (T.build&&T.build[i])||null;
   if(p[0]==='s')return (st&&st.items&&st.items[i])||null;return null}
@@ -2280,10 +2318,10 @@ function dialogHTML(T,st){
    用在「怎麼回答？」「排排看」「聽寫句子／描句子」，題目才不會每次都一模一樣。
    例如 Is it Monday today? → Is it Thursday today?；How many monkeys…? → How many zebras…?
    大約三分之一的時候保留原句。換得不順（例如中文對不上）就用原句。 */
-function unitVocab(){const U=UNITS[nav.u];if(!U)return [];
+function unitVocab(ui){const U=UNITS[ui==null?nav.u:ui];if(!U)return [];
   return U.topics.filter(T=>T.kind==='vocab').flatMap(T=>T.words.map(w=>({en:w.en.replace(/^(a|an) /i,''),zh:w.zh})))}
-function vocabSwap(texts,seed){
-  const vv=unitVocab(),words=[...new Set(vv.map(v=>v.en))];
+function vocabSwap(texts,seed,ui){
+  const vv=unitVocab(ui),words=[...new Set(vv.map(v=>v.en))];
   if(words.length<3||hash(seed+'keep')%3===0)return null;
   const esc2=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
   const re=new RegExp('\\b('+words.slice().sort((a,b)=>b.length-a.length).map(esc2).join('|')+')(s?)\\b','g');
@@ -2300,8 +2338,8 @@ function vocabSwap(texts,seed){
       if(a&&out.includes(a))out=out.split(a).join(b);else if(a&&out.includes(bare(a)))out=out.split(bare(a)).join(bare(b));else return null}return out};
   return {sub,subZh};
 }
-function qaVariant(q,seed){
-  const sw=vocabSwap([q[0],q[1]],seed);if(!sw)return q;
+function qaVariant(q,seed,ui){
+  const sw=vocabSwap([q[0],q[1]],seed,ui);if(!sw)return q;
   const Q=sw.sub(q[0]),A=sw.sub(q[1]);
   if(q[2].includes(A)||Q===A)return q;   // 錯的選項不換；換完跟錯的選項撞到就用原題
   return [Q,A,q[2]];
@@ -2324,7 +2362,7 @@ const buildSent=(T,i)=>sentVariant(T,T.build[i],roundSeed(key())+'b'+i).en;
 function quizItems(T,st){
   const k=key();
   const sd=roundSeed(k);
-  if(st.mode==='qa')return shuffle(T.qa,sd+'q').map((q,i)=>{const v=qaVariant(q,sd+'v'+i);return {q:v[0],ans:v[1],base:q[0],opts:shuffle([v[1],...v[2]],sd+'o'+i)}});
+  if(st.mode==='qa')return shuffle(T.qa,sd+'q').map((q,i)=>{const v=qaVariant(q,sd+'v'+i);return {q:v[0],ans:v[1],base:qaKeyText(T,T.qa.indexOf(q)),opts:shuffle([v[1],...v[2]],sd+'o'+i)}});
   const pool=T.kind==='phonics'?T.groups.flatMap(g=>g.words):T.words;
   let list;
   if(T.kind==='vocab'){
@@ -2771,12 +2809,143 @@ try{new ResizeObserver(()=>{if(fitZ!==1){const pg=document.getElementById('page'
 // 滑動同步用的位置：換算成「頁面寬度 1000」的單位，兩邊放大倍數不同也能對準
 const pageW=()=>{const p=document.getElementById('page');return (p&&p.getBoundingClientRect().width)||820};
 
+
+/* ===================== 最終魔王戰 =====================
+   每一區的關主都收服後，地圖最下面出現最終魔王「字典巨獸」。
+   打法：整本總複習 15 題，全部是要動腦的選擇題（怎麼回答、看中文填空、看中文選句子、聽句子選意思），各單元混在一起。
+   魔王有 10 格血，答對一題少一格；10 格打光就收服（不用全對）。15 題做完還沒打光，可以換一組題目再挑戰。
+   跟上課一樣兩邊同步：誰按都算，翻頁、選答案兩邊一起動。 */
+const FINAL_BOSS={id:'b-final',ex:'cocky',hd:'wide',n:'字典巨獸',r:4,b:'#5b3fa8',l:'#efe4ff',s:'#ffcf3f',e:'#ff5c8a',sp:'tri',ey:3,ho:'crown',mo:'fang',pt:'stripes',h:'城市中心',d:'吞下整本課本的最終魔王。'};
+const FINAL_N=15,FINAL_HP=10;
+function finalState(){
+  if(P.badges.final)return 'done';
+  const ids=UNITS.map(u=>u.id).filter(id=>BOSSES[id]);
+  return ids.length&&ids.every(id=>badgeHas(id))?'ready':'locked';
+}
+function finalItems(){
+  const sd=roundSeed('final'),pick=[];
+  const sents=[],qas=[];
+  UNITS.forEach((U,ui)=>U.topics.forEach(T=>{if(T.kind!=='pattern')return;
+    (T.qa||[]).forEach(q=>qas.push({ui,U,q}));
+    const add=(en,zh)=>{if(en&&zh&&!sents.some(x=>x.en===en))sents.push({ui,U,en,zh})};
+    (T.dialog||[]).forEach(d=>{add(d[0],d[1]);add(d[2],d[3])});(T.phrases||[]).forEach(p=>add(p[0],p[1]));
+    (T.write||[]).forEach(e=>add(e,sentenceZh(T,e)));(T.build||[]).forEach(e=>add(e,sentenceZh(T,e)));
+  }));
+  const esc2=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  // 看中文填空：句子裡這一課的單字挖空，選項是同一課的其他單字
+  const cloze=(x,seed)=>{const vv=[...new Set(unitVocab(x.ui).map(v=>v.en))];if(vv.length<4)return null;
+    const re=new RegExp('\\b((?:an? )?)('+vv.slice().sort((a,b)=>b.length-a.length).map(esc2).join('|')+')(s?)\\b');
+    const m=re.exec(x.en);if(!m)return null;
+    const art=w=>m[1]?((/^[aeiou]/i.test(w)?'an ':'a ')):'';
+    const form=w=>art(w)+w+m[3];
+    const others=shuffle(vv.filter(w=>w!==m[2]),seed+'o').slice(0,3);
+    const ans=form(m[2]);
+    return {type:'cloze',tag:x.U.en+'・看中文填空',zh:x.zh,q:x.en.slice(0,m.index)+'____'+x.en.slice(m.index+m[0].length),say:x.en,ans,opts:shuffle([ans,...others.map(form)],seed+'s')}};
+  // 看中文選句子：錯的選項是把單字換掉的句子，要看清楚
+  const zh2en=(x,seed)=>{const opts=[x.en];for(let j=0;j<12&&opts.length<4;j++){const sw=vocabSwap([x.en],seed+'z'+j,x.ui);if(!sw)continue;const e2=sw.sub(x.en);if(!opts.includes(e2))opts.push(e2)}
+    for(const y of shuffle(sents.filter(y=>y.ui===x.ui&&y.en!==x.en),seed+'f')){if(opts.length>=4)break;if(!opts.includes(y.en))opts.push(y.en)}
+    if(opts.length<4)return null;return {type:'zh2en',tag:x.U.en+'・看中文選句子',zh:x.zh,ans:x.en,say:x.en,opts:shuffle(opts,seed+'s')}};
+  // 聽句子選意思
+  const listen=(x,seed)=>{const pool=shuffle(sents.filter(y=>y.zh!==x.zh),seed+'l');const near=pool.filter(y=>y.ui===x.ui),far=pool.filter(y=>y.ui!==x.ui);
+    const opts=[x.zh];for(const y of near.concat(far)){if(opts.length>=4)break;if(!opts.includes(y.zh))opts.push(y.zh)}
+    if(opts.length<4)return null;return {type:'listen',tag:x.U.en+'・聽句子選意思',say:x.en,ans:x.zh,opts:shuffle(opts,seed+'s')}};
+  const qa=(x,seed)=>{const v=qaVariant(x.q,seed+'v',x.ui);return {type:'qa',tag:x.U.en+'・怎麼回答？',q:v[0],say:v[0],ans:v[1],opts:shuffle([v[1],...v[2]],seed+'s')}};
+  const plan=shuffle(['qa','qa','qa','qa','qa','cloze','cloze','cloze','cloze','zh2en','zh2en','zh2en','listen','listen','listen'],sd+'plan');
+  const qs=shuffle(qas,sd+'q'),ss=shuffle(sents,sd+'s');let qi=0,si=0;const used=new Set();
+  plan.forEach((ty,i)=>{let it=null;
+    if(ty==='qa'&&qi<qs.length)it=qa(qs[qi++],sd+i);
+    for(let tries=0;!it&&tries<ss.length*2;tries++){const x=ss[si++%ss.length];if(used.has(ty+x.en))continue;
+      const f=ty==='cloze'?cloze:ty==='zh2en'?zh2en:ty==='listen'?listen:listen;it=f(x,sd+i+'_'+tries);if(it)used.add(ty+x.en)}
+    if(!it&&qi<qs.length)it=qa(qs[qi++],sd+i);
+    if(it)pick.push(it)});
+  return pick.slice(0,FINAL_N);
+}
+function finalHits(items){return items.filter((it,i)=>{const p=S.picks['final-'+i];return p!=null&&it.opts[p]===it.ans}).length}
+function dawnHead(W){
+  // 破關後的地圖：天亮、太陽升起
+  return `<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9a76"/><stop offset=".08" stop-color="#ffcf8a"/><stop offset=".16" stop-color="#2a3358"/><stop offset="1" stop-color="#141a30"/></linearGradient>
+    <linearGradient id="beam" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff6c9" stop-opacity=".55"/><stop offset="1" stop-color="#fff6c9" stop-opacity="0"/></linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <pattern id="haz" width="28" height="28" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="14" height="28" fill="#ffd400"/><rect x="14" width="14" height="28" fill="#111"/></pattern></defs>
+    <circle cx="860" cy="96" r="58" fill="#ffd23f" filter="url(#glow)"/><circle cx="860" cy="96" r="80" fill="#ffe48a" opacity=".35"/>
+    <text x="${W/2}" y="120" text-anchor="middle" font-family="${HD}" font-size="82" fill="#fff" stroke="#5b2a1e" stroke-width="10" paint-order="stroke" letter-spacing="3">ALL CLEAR</text>
+    <text x="${W/2}" y="182" text-anchor="middle" font-family="${ZH}" font-weight="900" font-size="46" fill="#fff" stroke="#5b2a1e" stroke-width="8" paint-order="stroke" letter-spacing="6">城市恢復和平 · 英文作戰地圖</text>
+    <rect x="0" y="212" width="${W}" height="30" fill="url(#haz)"/>`;
+}
+function finalHTML(){
+  const items=finalItems(),hits=finalHits(items),hp=Math.max(0,FINAL_HP-hits),win=hp<=0;
+  const bar=Array.from({length:FINAL_HP},(_,i)=>`<i class="hpseg ${i<hp?'on':''}"></i>`).join('');
+  const top=`<div class="top"><button class="iconbtn" id="home">← 地圖</button><div class="crumb"><span class="en" style="color:var(--muted)">FINAL MISSION</span><b>最終魔王戰</b></div>${kjChip()}<button class="iconbtn" id="slow">${slow?'🐢 慢速':'🐇 正常速'}</button><span class="chip" id="chip"></span></div>`;
+  const tip=tipHTML({tip:'<b>帶法：</b>整本總複習，題目都從前面學過的課出（上面有標是哪一課）。答對一題魔王少一格血，10 格打光就收服。答錯沒關係，帶他看一下為什麼，再按下一題。'});
+  const head=`<div class="fhead"><b>${esc(FINAL_BOSS.n)}</b><div class="hpbar">${bar}</div><b class="hpn">${hp}/${FINAL_HP}</b></div>`;
+  if(nav.sub>=items.length||win){
+    if(win)return top+`<div class="fbox win">${winScene()}<div class="row" style="justify-content:center"><button class="big" id="toCert">📜 看結業證書</button><button class="big ghost" id="again">再打一次（練習）</button></div></div>`;
+    return top+`<div class="fbox">${head}<div class="fboss">${kaijuSVG(FINAL_BOSS,{size:240,lv:3,stars:6})}</div>
+      <div class="fcard" style="text-align:center"><h3>字典巨獸逃走了！</h3><p>這次打掉 ${hits} 格血，還差 ${hp} 格。換一組題目再挑戰一次！</p>
+      <div class="row" style="justify-content:center"><button class="big ghost" id="prevq">← 上一題</button><button class="big" id="again">⚔ 再挑戰一次</button></div></div></div>`;
+  }
+  const i=nav.sub,it=items[i],p=S.picks['final-'+i],answered=p!=null,ok=answered&&it.opts[p]===it.ans;
+  let prompt='';
+  if(it.type==='qa')prompt=`<button class="speak" id="play">🔊</button><b class="fq en">${esc(it.q)}</b>`;
+  if(it.type==='cloze')prompt=`<button class="speak" id="play">🔊</button><div><b class="fq en">${esc(it.q).replace('____','<span class="blank">____</span>')}</b><div class="z">${esc(it.zh)}</div></div>`;
+  if(it.type==='zh2en')prompt=`<b class="fq">${esc(it.zh)}</b><span class="hint">英文是哪一句？</span>`;
+  if(it.type==='listen')prompt=`<button class="speak" id="play" style="height:58px;padding:0 20px">🔊 聽句子</button><span class="hint">這句話是什麼意思？</span>`;
+  const opts=it.opts.map((o,j)=>{const cls=answered?(o===it.ans?'right':(j===p?'wrong':'')):'';return `<button class="opt ${cls} ${it.type==='listen'?'':'en'}" data-o="${j}" ${answered?'disabled':''}>${esc(o)}</button>`}).join('');
+  return top+`<div class="fbox">${head}<div class="fboss ${answered&&ok?'hit':''}">${kaijuSVG(FINAL_BOSS,{size:220,lv:3,stars:6})}</div>
+    <div class="fcard">${tip}<div class="row" style="justify-content:space-between"><span class="ftag">${esc(it.tag)}</span><span class="hint">第 ${i+1} 題 / 共 ${items.length} 題</span></div>
+    <div class="fprompt">${prompt}</div><div class="opts">${opts}</div>
+    ${answered?`<b class="verdict ${ok?'ok':'no'}">${ok?'命中！字典巨獸 −1 格血':'沒打中！正確答案是綠色的那個'}</b>`:''}
+    <div class="row">${i>0?'<button class="big ghost" id="prevq">← 上一題</button>':''}${answered?`<button class="big" id="nextq">${i<items.length-1?'下一題 →':'看結果'}</button>`:''}</div></div></div>`;
+}
+function winScene(){
+  const parade=KAIJU.filter(k=>k.r!==4&&dexCounts()[k.id]).sort((a,b)=>evoLevel(b.id)-evoLevel(a.id)).slice(0,7)
+    .map((k,i)=>`<div style="transform:translateY(${i%2?-6:0}px)">${kaijuSVG(k,{size:74,lv:evoLevel(k.id),stars:starsOf(k.id)})}</div>`).join('');
+  const lit=n=>Array.from({length:n},(_,i)=>`<i class="win${(i*7)%5?'':' w2'}"></i>`).join('');
+  const bld=(w,h)=>`<div class="bld" style="width:${w}px;height:${h}px">${lit(Math.floor(w/17)*Math.floor(h/17))}</div>`;
+  return `<div class="dawn"><div class="sun"></div><div class="dawnt"><b>城市恢復和平！</b><span>${esc(kidName())} 收服了字典巨獸，天亮了！</span></div>
+    <div class="blds">${bld(80,170)}${bld(110,130)}${bld(70,220)}${bld(120,150)}${bld(80,190)}${bld(100,120)}</div>
+    <div class="road"></div><div class="parade">${parade}</div></div>`;
+}
+function bindFinal(){
+  const items=finalItems();
+  $('#home').onclick=()=>go({u:-1});
+  const sl=$('#slow');if(sl)sl.onclick=()=>{slow=!slow;store.set('slow',slow);render()};
+  const pq=$('#prevq');if(pq)pq.onclick=()=>go({sub:Math.max(0,Math.min(nav.sub,items.length)-1)});
+  const nq=$('#nextq');if(nq)nq.onclick=()=>go({sub:nav.sub+1});
+  const tc=$('#toCert');if(tc)tc.onclick=()=>go({u:-5});
+  const ag=$('#again');if(ag)ag.onclick=()=>{items.forEach((_,i)=>act({t:'pick',k:'final-'+i,v:null}));act({t:'round',k:'final',v:((S.round||{}).final||0)+1});go({sub:0})};
+  const it=items[nav.sub];if(!it)return;
+  const play=$('#play');if(play)play.onclick=()=>sayShared(it.say);
+  document.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{
+    const v=+b.dataset.o;act({t:'pick',k:'final-'+nav.sub,v});
+    if(it.type!=='listen')sayShared(it.type==='cloze'||it.type==='zh2en'?it.say:it.opts[v]);
+    const hits=finalHits(items);
+    if(hits>=FINAL_HP){   // 打倒了
+      if(!preview()&&!P.badges.final){P.badges.final=today();logEv('打倒最終魔王：字典巨獸（全部破關）');progChanged()}
+      setTimeout(()=>go({sub:items.length}),1200);
+    }else if(nav.sub===items.length-1)logEv(`最終魔王戰：打掉 ${hits}/${FINAL_HP} 格血`);
+  });
+}
+function certHTML(){
+  const c=curCourse()||{},d=P.badges.final||today(),[yy,mm,dd]=d.split('-').map(Number);
+  const stat=(n,l)=>`<div class="cstat"><b>${n}</b><span>${l}</span></div>`;
+  return `<div class="top"><button class="iconbtn" id="home">← 地圖</button><div class="crumb"><b>結業證書</b></div>${kjChip()}<span class="chip" id="chip"></span></div>
+  <div class="cert"><div class="cin">
+    <div class="ceng">CERTIFICATE OF COMPLETION</div><div class="ctitle">結 業 證 書</div>
+    <div class="cgr">恭喜</div><div class="cname">${esc(kidName())}</div>
+    <div class="cline">完成 <b>${esc(c.name||'')}</b> 全部關卡<br>並打倒最終魔王「${esc(FINAL_BOSS.n)}」</div>
+    <div class="cstats">${stat(starCount(),'抓到的怪獸')}${stat(Object.keys(dexCounts()).length+'/'+KAIJU.length,'圖鑑種類')}${stat(KAIJU.filter(k=>k.r!==4&&evoLevel(k.id)>=3).length,'MAX 怪獸')}${stat(Object.keys(P.days).length,'上課天數')}</div>
+    <div class="cfoot"><div>完成日期：${yy} 年 ${mm} 月 ${dd} 日<br>JJ英語　${esc(PN())} 頒發</div><div>${kaijuSVG(FINAL_BOSS,{size:110,lv:3,stars:6})}</div></div>
+  </div></div>
+  <p class="hint" style="text-align:center">可以截圖留念，傳給家人看！</p>`;
+}
+
 /* ===================== 自動更新 =====================
    網頁有新版本時，不用按重新整理，隨時都會自己換：
    - 平板從休眠/背景回來時，有新版就馬上換
    - 開著的時候每 1 分鐘看一次；只要 10 秒沒碰畫面就換（寫字寫到一半不會換）
    - 換之前把目前的畫面（第幾課第幾步、寫的字、選的答案、捲到哪）記下來，換好後回到原畫面 */
-const APP_VER='2026-11-26a';
+const APP_VER='2026-12-07b';
 let newVer=null,lastTouch=Date.now();
 document.addEventListener('pointerdown',()=>{lastTouch=Date.now()},{capture:true});
 document.addEventListener('keydown',()=>{lastTouch=Date.now()},{capture:true});
